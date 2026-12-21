@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║  KARÁCSONYI AKASZTÓFA – SZERKESZTÉSI ÚTMUTATÓ                     ║
+  ╠══════════════════════════════════════════════════════════════════╣
+  ║  1) DÁTUM, VONAT, SZÁLLÁS, ÜZENET:                                 ║
+  ║     Keresd a "SZERKESZTHETŐ: UTAZÁS RÉSZLETEI" és                 ║
+  ║     "SZERKESZTHETŐ: ÜZENET" kommenteket a <body>-ban (a #winModal   ║
+  ║     blokkban). Sima HTML-szöveg, közvetlenül átírható.              ║
+  ║  2) KITALÁLANDÓ SZÓ, SEGÍTSÉG SZÖVEGE, HIBÁK SZÁMA:                ║
+  ║     A <script> elején lévő CONFIG objektumban.                      ║
+  ║  3) Publikálás: töltsd fel a repóba index.html néven, majd         ║
+  ║     Settings → Pages → Deploy from branch (main / root).           ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c3326">
+<title>Karácsonyi rejtvény 🎄</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green-deep:#0c3326;
+    --green:#17513c;
+    --green-soft:#1f6a4f;
+    --burgundy:#7a1f2b;
+    --burgundy-dark:#5a1520;
+    --gold:#d4af37;
+    --gold-soft:#e9d27c;
+    --cream:#f8f3e8;
+    --cream-dim:rgba(248,243,232,.72);
+    --radius:18px;
+    --serif:"Playfair Display", Georgia, "Times New Roman", serif;
+    --sans:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--sans);
+    color:var(--cream);
+    background:
+      radial-gradient(1200px 700px at 50% -10%, rgba(212,175,55,.14), transparent 60%),
+      radial-gradient(900px 600px at 110% 110%, rgba(122,31,43,.35), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(122,31,43,.25), transparent 60%),
+      linear-gradient(180deg, var(--green-deep), #082419 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+    min-height:100dvh;
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  /* ---------- Hóesés ---------- */
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .flake{
+    position:absolute;top:-10px;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,255,255,.4) 60%, transparent 70%);
+    animation:fall linear infinite;
+    will-change:transform;
+  }
+  @keyframes fall{
+    0%  {transform:translate3d(0,-10px,0)}
+    100%{transform:translate3d(var(--drift),105vh,0)}
+  }
+  @media (prefers-reduced-motion: reduce){ .flake{animation:none;display:none} }
+
+  /* ---------- Elrendezés ---------- */
+  .wrap{
+    position:relative;z-index:1;
+    max-width:880px;margin:0 auto;
+    padding:clamp(16px,4vw,40px) clamp(14px,4vw,32px) calc(24px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;align-items:center;gap:clamp(14px,2.5vw,22px);
+  }
+  header{text-align:center}
+  .eyebrow{
+    font-size:.78rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-soft);
+    display:flex;align-items:center;justify-content:center;gap:.7em;
+  }
+  .eyebrow::before,.eyebrow::after{content:"";width:28px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+  .eyebrow::after{transform:scaleX(-1)}
+  h1{
+    font-family:var(--serif);font-weight:700;
+    font-size:clamp(1.9rem,6vw,3rem);line-height:1.1;margin-top:.35em;
+    background:linear-gradient(180deg,#fff7dc,var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .subtitle{color:var(--cream-dim);margin-top:.5em;font-size:clamp(.92rem,2.6vw,1.02rem)}
+
+  .card{
+    width:100%;
+    background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
+    border:1px solid rgba(212,175,55,.28);
+    border-radius:var(--radius);
+    box-shadow:0 20px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    padding:clamp(16px,3.5vw,28px);
+  }
+  .game{display:grid;grid-template-columns:1fr;gap:clamp(14px,3vw,24px);align-items:center}
+  @media (min-width:720px){ .game{grid-template-columns:260px 1fr} }
+
+  /* ---------- Hóember ---------- */
+  .scene{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .scene svg{width:min(220px,52vw);height:auto;overflow:visible}
+  .stage{opacity:0;transform:translateY(-8px) scale(.96);transform-origin:center;transform-box:fill-box;
+         transition:opacity .55s ease, transform .55s cubic-bezier(.2,.9,.3,1.3)}
+  .stage.on{opacity:1;transform:none}
+  .lives{display:flex;gap:7px;align-items:center}
+  .life{width:12px;height:12px;border-radius:50%;
+        background:radial-gradient(circle at 35% 30%, #fff3c4, var(--gold) 55%, #9c7d1f);
+        box-shadow:0 0 8px rgba(212,175,55,.55);transition:all .35s}
+  .life.lost{background:transparent;box-shadow:none;border:1.5px solid rgba(212,175,55,.45)}
+  .lives-label{font-size:.78rem;color:var(--cream-dim);letter-spacing:.04em}
+
+  /* ---------- Szó ---------- */
+  .right{display:flex;flex-direction:column;gap:clamp(12px,2.5vw,18px);align-items:center}
+  .word{display:flex;gap:clamp(8px,2.4vw,14px);justify-content:center;flex-wrap:wrap}
+  .tile{
+    width:clamp(48px,13vw,66px);height:clamp(58px,15vw,78px);
+    display:grid;place-items:center;
+    font-family:var(--serif);font-weight:700;font-size:clamp(1.7rem,7vw,2.4rem);
+    color:var(--cream);
+    border-bottom:3px solid var(--gold);
+    background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(212,175,55,.08));
+    border-radius:10px 10px 4px 4px;
+  }
+  .tile span{opacity:0;transform:translateY(10px) scale(.8);transition:all .45s cubic-bezier(.2,.9,.3,1.4)}
+  .tile.shown span{opacity:1;transform:none}
+  .tile.shown{border-bottom-color:var(--gold-soft);box-shadow:0 8px 22px rgba(212,175,55,.18)}
+  .status{min-height:1.5em;text-align:center;color:var(--cream-dim);font-size:.95rem}
+  .status.good{color:var(--gold-soft)}
+  .status.bad{color:#f0b8bf}
+
+  /* ---------- Segítség ---------- */
+  .hint-btn{
+    background:none;border:none;color:var(--cream-dim);font:inherit;font-size:.85rem;
+    cursor:pointer;padding:6px 10px;border-radius:999px;
+    text-decoration:underline;text-decoration-color:rgba(212,175,55,.5);text-underline-offset:4px;
+    touch-action:manipulation;
+  }
+  .hint-btn:hover{color:var(--gold-soft)}
+  .hint{
+    font-family:var(--serif);font-style:italic;font-size:1.02rem;color:var(--gold-soft);text-align:center;
+    max-height:0;opacity:0;overflow:hidden;transition:max-height .4s ease, opacity .4s ease;
+  }
+  .hint.open{max-height:80px;opacity:1}
+
+  /* ---------- Billentyűzet ---------- */
+  .keyboard{
+    width:100%;
+    display:grid;gap:6px;
+    grid-template-columns:repeat(7,1fr);
+  }
+  @media (min-width:560px){ .keyboard{grid-template-columns:repeat(9,1fr)} }
+  @media (min-width:900px){ .keyboard{grid-template-columns:repeat(12,1fr)} }
+  .key{
+    font:600 clamp(1rem,3.8vw,1.08rem)/1 var(--sans);
+    height:clamp(42px,11vw,48px);
+    border-radius:10px;border:1px solid rgba(248,243,232,.18);
+    background:linear-gradient(180deg, rgba(248,243,232,.12), rgba(248,243,232,.05));
+    color:var(--cream);cursor:pointer;
+    touch-action:manipulation;user-select:none;-webkit-user-select:none;
+    transition:transform .08s, background .25s, border-color .25s, opacity .25s;
+  }
+  .key:hover:not(:disabled){border-color:var(--gold);background:linear-gradient(180deg, rgba(212,175,55,.22), rgba(212,175,55,.08))}
+  .key:active:not(:disabled){transform:scale(.93)}
+  .key:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .key:disabled{cursor:default}
+  .key.hit{background:linear-gradient(180deg,var(--green-soft),var(--green));border-color:var(--gold);color:#fff}
+  .key.miss{background:rgba(122,31,43,.35);border-color:rgba(122,31,43,.6);color:rgba(248,243,232,.4);text-decoration:line-through}
+
+  .foot{font-size:.75rem;color:rgba(248,243,232,.45);text-align:center}
+
+  /* ---------- Modal ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+    padding:max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    background:rgba(4,18,12,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    opacity:0;visibility:hidden;transition:opacity .35s, visibility .35s;
+    overflow-y:auto;
+  }
+  .modal.open{opacity:1;visibility:visible}
+  .modal-card{
+    position:relative;width:min(520px,100%);
+    background:
+      radial-gradient(400px 200px at 50% 0%, rgba(212,175,55,.18), transparent 70%),
+      linear-gradient(180deg, #faf5ea, #f1e8d4);
+    color:#2a2320;border-radius:22px;
+    padding:clamp(24px,5vw,38px) clamp(20px,5vw,36px);
+    box-shadow:0 30px 80px rgba(0,0,0,.5);
+    border:1px solid rgba(212,175,55,.6);
+    outline:6px solid rgba(212,175,55,.12);
+    transform:translateY(20px) scale(.97);transition:transform .45s cubic-bezier(.2,.9,.3,1.2);
+    text-align:center;
+  }
+  .modal.open .modal-card{transform:none}
+  .modal-card::before{
+    content:"";position:absolute;inset:10px;border:1px solid rgba(212,175,55,.45);border-radius:16px;pointer-events:none;
+  }
+  .close-x{
+    position:absolute;top:14px;right:16px;z-index:2;
+    width:36px;height:36px;border-radius:50%;border:none;background:transparent;
+    font-size:1.4rem;color:#7a6a5a;cursor:pointer;
+  }
+  .close-x:hover{background:rgba(122,31,43,.08);color:var(--burgundy)}
+  .modal-ornament{font-size:2.2rem;line-height:1}
+  .modal h2{
+    font-family:var(--serif);font-weight:700;color:var(--burgundy);
+    font-size:clamp(1.55rem,5.5vw,2.1rem);line-height:1.15;margin:.35em 0 .15em;
+  }
+  .modal h2 em{display:block;font-style:italic;font-weight:500;color:var(--green)}
+  .divider{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--gold);margin:14px 0 18px}
+  .divider::before,.divider::after{content:"";height:1px;width:60px;background:linear-gradient(90deg,transparent,var(--gold))}
+  .divider::after{transform:scaleX(-1)}
+  .details{list-style:none;display:grid;gap:10px;text-align:left}
+  .details li{
+    display:flex;gap:12px;align-items:flex-start;
+    background:rgba(255,255,255,.65);border:1px solid rgba(212,175,55,.35);
+    border-radius:12px;padding:11px 14px;
+  }
+  .details .ico{font-size:1.25rem;line-height:1.3}
+  .details strong{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#8a7a5e;font-weight:600}
+  .details .val{font-size:1rem;color:#2a2320}
+  .details a{color:var(--burgundy);font-weight:600;text-decoration:underline;text-underline-offset:3px;word-break:break-word}
+  .message{
+    margin-top:18px;font-family:var(--serif);font-style:italic;font-size:1.06rem;line-height:1.55;color:#3c302a;
+    padding:6px 8px;
+  }
+  .message .sig{display:block;margin-top:8px;font-style:normal;font-size:.95rem;color:var(--burgundy)}
+  .btn{
+    display:inline-flex;align-items:center;gap:.5em;
+    margin-top:20px;padding:13px 26px;border-radius:999px;border:none;cursor:pointer;
+    font:600 1rem var(--sans);color:#fff;
+    background:linear-gradient(180deg,#8e2533,var(--burgundy-dark));
+    box-shadow:0 10px 24px rgba(122,31,43,.35), inset 0 1px 0 rgba(255,255,255,.2);
+    touch-action:manipulation;transition:transform .12s, box-shadow .2s;
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 14px 28px rgba(122,31,43,.45)}
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:transparent;color:var(--burgundy);box-shadow:none;border:1px solid rgba(122,31,43,.35);margin-left:6px}
+  .lose-text{font-size:1.02rem;line-height:1.6;color:#3c302a;margin-top:6px}
+</style>
+</head>
+<body>
+
+<div id="snow" aria-hidden="true"></div>
+
+<main class="wrap">
+  <header>
+    <div class="eyebrow">Karácsonyi rejtvény</div>
+    <h1>Mi lapul a fa alatt?</h1>
+    <p class="subtitle">Találd ki a titkos szót – a megfejtés egy meglepetést rejt. ✨</p>
+  </header>
+
+  <section class="card game">
+    <div class="scene">
+      <!-- Hóember: minden hibánál egy újabb rész kerül fel (max. 6) -->
+      <svg viewBox="0 0 200 245" role="img" aria-label="Épülő hóember">
+        <defs>
+          <radialGradient id="snowGrad" cx="38%" cy="32%" r="75%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="70%" stop-color="#f1efe8"/>
+            <stop offset="100%" stop-color="#d9dfe0"/>
+          </radialGradient>
+        </defs>
+        <!-- talaj -->
+        <ellipse cx="100" cy="230" rx="86" ry="11" fill="rgba(255,255,255,.85)"/>
+        <ellipse cx="100" cy="230" rx="86" ry="11" fill="none" stroke="rgba(212,175,55,.35)"/>
+
+        <!-- 1: alsó gömb -->
+        <g class="stage" data-stage="1">
+          <circle cx="100" cy="186" r="45" fill="url(#snowGrad)"/>
+        </g>
+        <!-- 2: középső gömb + gombok -->
+        <g class="stage" data-stage="2">
+          <circle cx="100" cy="122" r="32" fill="url(#snowGrad)"/>
+          <circle cx="100" cy="110" r="3.2" fill="#2b2b2b"/>
+          <circle cx="100" cy="123" r="3.2" fill="#2b2b2b"/>
+          <circle cx="100" cy="136" r="3.2" fill="#2b2b2b"/>
+        </g>
+        <!-- 3: fej -->
+        <g class="stage" data-stage="3">
+          <circle cx="100" cy="72" r="24" fill="url(#snowGrad)"/>
+        </g>
+        <!-- 4: arc -->
+        <g class="stage" data-stage="4">
+          <circle cx="92" cy="67" r="2.7" fill="#222"/>
+          <circle cx="108" cy="67" r="2.7" fill="#222"/>
+          <path d="M100 73 L121 77 L100 80 Z" fill="#e67e22"/>
+          <circle cx="91" cy="84" r="1.4" fill="#333"/>
+          <circle cx="96" cy="86.5" r="1.4" fill="#333"/>
+          <circle cx="102" cy="87" r="1.4" fill="#333"/>
+          <circle cx="108" cy="85" r="1.4" fill="#333"/>
+          <circle cx="86" cy="77" r="3.5" fill="rgba(214,92,110,.25)"/>
+          <circle cx="114" cy="77" r="3.5" fill="rgba(214,92,110,.25)"/>
+        </g>
+        <!-- 5: karok -->
+        <g class="stage" data-stage="5" stroke="#6b4423" stroke-width="3.2" stroke-linecap="round" fill="none">
+          <path d="M70 116 L34 92"/>
+          <path d="M44 99 L38 86"/>
+          <path d="M130 116 L166 92"/>
+          <path d="M156 99 L163 86"/>
+        </g>
+        <!-- 6: sapka + sál -->
+        <g class="stage" data-stage="6">
+          <rect x="79" y="90" width="42" height="9" rx="4.5" fill="#7a1f2b"/>
+          <rect x="106" y="94" width="10" height="28" rx="3" fill="#7a1f2b" transform="rotate(-8 111 94)"/>
+          <rect x="106" y="114" width="10" height="3" fill="#d4af37" transform="rotate(-8 111 94)"/>
+          <rect x="70" y="45" width="60" height="7" rx="3.5" fill="#1a1a1a"/>
+          <rect x="81" y="13" width="38" height="34" rx="3" fill="#1a1a1a"/>
+          <rect x="81" y="36" width="38" height="6" fill="#7a1f2b"/>
+          <circle cx="112" cy="39" r="4" fill="#d4af37"/>
+          <path d="M110 34 l3 -4 l2 4 z" fill="#2e7d32"/>
+        </g>
+      </svg>
+      <div class="lives" id="lives" aria-hidden="true"></div>
+      <div class="lives-label" id="livesLabel"></div>
+    </div>
+
+    <div class="right">
+      <div class="word" id="word" aria-label="A kitalálandó szó"></div>
+      <div class="status" id="status" aria-live="polite">Válassz egy betűt!</div>
+      <button class="hint-btn" id="hintBtn" type="button">💡 Segítség kérése</button>
+      <div class="hint" id="hint" aria-live="polite"></div>
+      <div class="keyboard" id="keyboard" aria-label="Billentyűzet"></div>
+    </div>
+  </section>
+
+  <p class="foot">Tipp: a gép billentyűzetével is gépelhetsz – az ékezetes betűk is számítanak!</p>
+</main>
+
+<!-- ================= NYERŐ MODAL ================= -->
+<div class="modal" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+  <div class="modal-card">
+    <button class="close-x" type="button" data-close aria-label="Bezárás">×</button>
+    <div class="modal-ornament">🎄</div>
+    <h2 id="winTitle">Boldog Karácsonyt!<em>Utazunk Bécsbe!</em></h2>
+    <div class="divider">✦</div>
+
+    <!-- ===== SZERKESZTHETŐ: UTAZÁS RÉSZLETEI (dátum, vonat, szállás) ===== -->
+    <ul class="details">
+      <li>
+        <span class="ico">📅</span>
+        <div><strong>Időpont</strong><span class="val">2027. január 5–7.</span></div>
+      </li>
+      <li>
+        <span class="ico">🚆</span>
+        <div><strong>Vonat</strong><span class="val">[Indulás helye] → Wien Hauptbahnhof · [indulás ideje, vonatszám]</span></div>
+      </li>
+      <li>
+        <span class="ico">🏨</span>
+        <div><strong>Szállás</strong><span class="val">
+          <a href="https://www.booking.com/hotel/at/star-inn-premium-wien-hauptbahnhof.en-gb.html" target="_blank" rel="noopener">Star Inn Premium Wien Hauptbahnhof ↗</a>
+        </span></div>
+      </li>
+    </ul>
+    <!-- ===== /SZERKESZTHETŐ: UTAZÁS RÉSZLETEI ===== -->
+
+    <!-- ===== SZERKESZTHETŐ: ÜZENET ===== -->
+    <p class="message">
+      „Ide jön a személyes üzeneted – pár sor arról, mennyire várod már, hogy együtt sétáljatok a karácsonyi vásárban, és megkóstoljátok az igazi Sacher-tortát.”
+      <span class="sig">– [Aláírás] ❤️</span>
+    </p>
+    <!-- ===== /SZERKESZTHETŐ: ÜZENET ===== -->
+
+    <button class="btn" type="button" data-close>Hurrá! 🥂</button>
+  </div>
+</div>
+
+<!-- ================= „ELFOGYOTT” MODAL ================= -->
+<div class="modal" id="loseModal" role="dialog" aria-modal="true" aria-labelledby="loseTitle">
+  <div class="modal-card">
+    <div class="modal-ornament">☃️</div>
+    <h2 id="loseTitle">Elkészült a hóember!<em>…de a meglepetés még vár.</em></h2>
+    <div class="divider">✦</div>
+    <p class="lose-text">Ezúttal a hóember nyert, de semmi gond – a karácsonyi csoda nem szalad el. Próbáld újra, és ha elakadsz, kérj bátran segítséget! 💛</p>
+    <button class="btn" type="button" id="restartBtn">Újrakezdem 🎄</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1/dist/confetti.browser.min.js" defer></script>
+<script>
+(function(){
+  /* ========== CONFIG – itt szerkeszthető a szó és a segítség ========== */
+  const CONFIG = {
+    word: "BÉCS",
+    hint: "Sacher-torta, óriáskerék, kávéházak ☕🎡",
+    maxMistakes: 6
+  };
+  /* =================================================================== */
+
+  const ALPHABET = ["A","Á","B","C","D","E","É","F","G","H","I","Í","J","K","L","M","N","O","Ó","Ö","Ő","P","Q","R","S","T","U","Ú","Ü","Ű","V","W","X","Y","Z"];
+  const WORD = CONFIG.word.toLocaleUpperCase("hu");
+
+  const $ = s => document.querySelector(s);
+  const wordEl = $("#word"), kbEl = $("#keyboard"), statusEl = $("#status");
+  const livesEl = $("#lives"), livesLabel = $("#livesLabel");
+  const hintBtn = $("#hintBtn"), hintEl = $("#hint");
+  const winModal = $("#winModal"), loseModal = $("#loseModal");
+  const stages = [...document.querySelectorAll(".stage")];
+
+  let guessed, mistakes, over;
+
+  /* ---------- Hóesés ---------- */
+  (function makeSnow(){
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const snow = $("#snow");
+    const count = window.innerWidth < 600 ? 34 : 60;
+    for (let i = 0; i < count; i++){
+      const f = document.createElement("div");
+      f.className = "flake";
+      const size = 2 + Math.random() * 5;
+      f.style.width = f.style.height = size + "px";
+      f.style.left = Math.random() * 100 + "vw";
+      f.style.opacity = (0.35 + Math.random() * 0.6).toFixed(2);
+      f.style.setProperty("--drift", (Math.random() * 80 - 40) + "px");
+      f.style.animationDuration = (9 + Math.random() * 12) + "s";
+      f.style.animationDelay = (-Math.random() * 20) + "s";
+      snow.appendChild(f);
+    }
+  })();
+
+  /* ---------- Felépítés ---------- */
+  function buildKeyboard(){
+    kbEl.innerHTML = "";
+    ALPHABET.forEach(l => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "key";
+      b.textContent = l;
+      b.dataset.letter = l;
+      b.setAttribute("aria-label", l + " betű");
+      b.addEventListener("click", () => guess(l));
+      kbEl.appendChild(b);
+    });
+  }
+
+  function renderWord(){
+    wordEl.innerHTML = "";
+    [...WORD].forEach(ch => {
+      const t = document.createElement("div");
+      t.className = "tile";
+      const s = document.createElement("span");
+      s.textContent = ch;
+      t.appendChild(s);
+      if (!ALPHABET.includes(ch) || guessed.has(ch)) t.classList.add("shown");
+      wordEl.appendChild(t);
+    });
+  }
+
+  function renderLives(){
+    livesEl.innerHTML = "";
+    for (let i = 0; i < CONFIG.maxMistakes; i++){
+      const d = document.createElement("span");
+      d.className = "life" + (i < mistakes ? " lost" : "");
+      livesEl.appendChild(d);
+    }
+    const left = CONFIG.maxMistakes - mistakes;
+    livesLabel.textContent = left + " próbálkozás maradt";
+  }
+
+  function renderStages(){
+    stages.forEach(g => g.classList.toggle("on", Number(g.dataset.stage) <= mistakes));
+  }
+
+  function setStatus(text, cls){
+    statusEl.textContent = text;
+    statusEl.className = "status" + (cls ? " " + cls : "");
+  }
+
+  /* ---------- Játékmenet ---------- */
+  function start(){
+    guessed = new Set();
+    mistakes = 0;
+    over = false;
+    buildKeyboard();
+    renderWord();
+    renderLives();
+    renderStages();
+    setStatus("Válassz egy betűt! (" + WORD.length + " betű)");
+    hintEl.classList.remove("open");
+    hintEl.textContent = "";
+    hintBtn.hidden = false;
+  }
+
+  function guess(letter){
+    if (over || guessed.has(letter) || !ALPHABET.includes(letter)) return;
+    guessed.add(letter);
+    const key = kbEl.querySelector('[data-letter="' + letter + '"]');
+    if (key) key.disabled = true;
+
+    if (WORD.includes(letter)){
+      if (key) key.classList.add("hit");
+      renderWord();
+      setStatus("Szép! A(z) „" + letter + "” benne van. ✨", "good");
+      if ([...WORD].every(ch => !ALPHABET.includes(ch) || guessed.has(ch))) win();
+    } else {
+      if (key) key.classList.add("miss");
+      mistakes++;
+      renderLives();
+      renderStages();
+      const left = CONFIG.maxMistakes - mistakes;
+      setStatus(left > 0 ? "Hmm, a(z) „" + letter + "” nincs benne." : "Elfogytak a próbálkozások…", "bad");
+      if (mistakes >= CONFIG.maxMistakes) lose();
+    }
+  }
+
+  function win(){
+    over = true;
+    setStatus("Megvan! 🎉", "good");
+    kbEl.querySelectorAll(".key").forEach(k => k.disabled = true);
+    celebrate();
+    setTimeout(() => openModal(winModal), 900);
+  }
+
+  function lose(){
+    over = true;
+    kbEl.querySelectorAll(".key").forEach(k => k.disabled = true);
+    setTimeout(() => openModal(loseModal), 900);
+  }
+
+  /* ---------- Konfetti ---------- */
+  function celebrate(){
+    if (typeof window.confetti !== "function") return;
+    const colors = ["#d4af37", "#e9d27c", "#7a1f2b", "#f8f3e8", "#1f6a4f"];
+    const opts = { colors, disableForReducedMotion: true, zIndex: 100 };
+    confetti(Object.assign({ particleCount: 150, spread: 90, origin: { y: 0.6 } }, opts));
+    const end = Date.now() + 2800;
+    (function frame(){
+      confetti(Object.assign({ particleCount: 4, angle: 60,  spread: 60, origin: { x: 0, y: 0.7 } }, opts));
+      confetti(Object.assign({ particleCount: 4, angle: 120, spread: 60, origin: { x: 1, y: 0.7 } }, opts));
+      if (Date.now() < end) requestAnimationFrame(frame);
+    })();
+    setTimeout(() => confetti(Object.assign({ particleCount: 120, spread: 120, startVelocity: 35, origin: { y: 0.35 } }, opts)), 1200);
+  }
+
+  /* ---------- Modalok ---------- */
+  let lastFocus = null;
+  function openModal(m){
+    lastFocus = document.activeElement;
+    m.classList.add("open");
+    const btn = m.querySelector(".btn");
+    if (btn) setTimeout(() => btn.focus(), 350);
+  }
+  function closeModal(m){
+    m.classList.remove("open");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  winModal.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(winModal)));
+  winModal.addEventListener("click", e => { if (e.target === winModal) closeModal(winModal); });
+  $("#restartBtn").addEventListener("click", () => { closeModal(loseModal); start(); });
+
+  /* ---------- Segítség ---------- */
+  hintBtn.addEventListener("click", () => {
+    hintEl.textContent = CONFIG.hint;
+    hintEl.classList.add("open");
+    hintBtn.hidden = true;
+  });
+
+  /* ---------- Fizikai billentyűzet ---------- */
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (loseModal.classList.contains("open")){
+      if (e.key === "Enter"){ e.preventDefault(); closeModal(loseModal); start(); }
+      return;
+    }
+    if (winModal.classList.contains("open")){
+      if (e.key === "Escape") closeModal(winModal);
+      return;
+    }
+    if (!e.key || e.key.length !== 1) return;
+    const l = e.key.toLocaleUpperCase("hu");
+    if (ALPHABET.includes(l)){ e.preventDefault(); guess(l); }
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>
